@@ -27,7 +27,7 @@ Photo analysis and written reports need internet access. Manual entry works offl
 - Privacy URL https://itspsr.github.io/foodlens/privacy.html. Add an actively monitored developer support email in Play Console. Validate answers against the final deployed service and SDK versions.
 
 ## Release
-Run bash prepare.sh on a clean checkout. Use JDK 17 and Android SDK 36 or later. For first enrollment generate the upload key privately and back it up outside the repository:
+Run bash prepare.sh on a clean checkout. Use JDK 21 and Android SDK 36 or later. For first enrollment generate the upload key privately and back it up outside the repository:
 
     keytool -genkeypair -keystore "$HOME/foodlens-upload.jks" -storetype JKS -alias foodlens -keyalg RSA -keysize 4096 -validity 10000
 
