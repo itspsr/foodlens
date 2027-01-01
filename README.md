@@ -1,3 +1,5 @@
+![FoodLens](play/feature.jpg)
+
 # FoodLens · Android
 
 Photograph a meal, check the portions and see how each dish contributes to your calories, protein, carbohydrates and fat. Designed for Indian meals, including mixed plates.
@@ -6,11 +8,16 @@ Photograph a meal, check the portions and see how each dish contributes to your 
 
 **Coming soon.** Estimates only, not medical advice. Hidden ingredients and portion sizes can change the result.
 
-## Features and roadmap
-1. Publish this static site and privacy notice.
-2. Build the Flutter Android client with camera and gallery input, editable portions, macro charts, local history, deletion and PDF sharing.
-3. Connect a FastAPI service for image analysis, reports and user feedback.
-4. Verify on Android devices, review privacy disclosures and sign a Play release.
+## Android preview
+<img src="play/screenshots/home.png" alt="Home screen" width="30%"> <img src="play/screenshots/editor.png" alt="Nutrition editor" width="30%"> <img src="play/screenshots/connection.png" alt="AI connection settings" width="30%">
+
+Captured on an Android emulator. [Build and test run](https://github.com/itspsr/foodlens/actions/runs/53166971444).
+
+- Use the camera or gallery, check the estimated dishes and correct grams to update the macro chart. Changing the food name alone does not fetch new nutrition values. Edit the per-100 g values when replacing a dish.
+- Enter nutrition labels offline, save or delete meals and share PDF reports.
+- Connect your own AI for photo recognition and written summaries, or deploy the optional backend.
+
+**Roadmap** — Verify live provider behavior and portion accuracy on Indian meals, test physical cameras, deletion and PDF sharing, review feedback handling and complete Play internal testing.
 
 ## Setup
 Run `python3 -m http.server 8000 --directory docs` and visit http://localhost:8000. GitHub Pages serves main /docs. The site is informational. The nutrition tool runs on Android.
