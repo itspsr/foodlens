@@ -1,0 +1,30 @@
+USDA FoodData Central, SR Legacy (public domain). Numeric extract from https://github.com/krishnabhat/indian-food-nutrition-mcp/blob/main/data/usda-foods.csv . Each USDA entry retains its FoodData Central ID. FoodLens recipes are estimated formulations per 100 g, with water making up the remainder and trace seasoning omitted. Actual recipes and yields vary.
+
+- Roti / chapati · रोटी — 100 g Bread, chapati or roti, plain, commercially prepared
+- Naan · नान — 100 g Bread, naan, plain, commercially prepared, refrigerated
+- Chawal / rice · ভাত — 100 g Rice, white, long-grain, regular, cooked, unenriched, with salt
+- Moong khichdi · খিচুড়ি — 50 g Rice, white, long-grain, regular, cooked, unenriched, with salt, 35 g Mung beans, mature seeds, cooked, boiled, without salt, 3 g Butter oil, anhydrous
+- Jeera rice — 97 g Rice, white, long-grain, regular, cooked, unenriched, with salt, 3 g Butter oil, anhydrous
+- Masoor dal · मसूर दाल — 65 g Lentils, mature seeds, cooked, boiled, without salt, 10 g Tomatoes, red, ripe, raw, year round average, 5 g Onions, raw, 3 g Butter oil, anhydrous
+- Chole / chana masala — 70 g Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt, 15 g Tomatoes, red, ripe, raw, year round average, 10 g Onions, raw, 5 g Butter oil, anhydrous
+- Rajma masala — 65 g Beans, kidney, red, mature seeds, cooked, boiled, without salt, 15 g Tomatoes, red, ripe, raw, year round average, 10 g Onions, raw, 4 g Butter oil, anhydrous
+- Aloo gobi — 45 g Potatoes, boiled, cooked without skin, flesh, without salt, 40 g Cauliflower, cooked, boiled, drained, without salt, 10 g Onions, raw, 5 g Butter oil, anhydrous
+- Aloo matar — 40 g Potatoes, boiled, cooked without skin, flesh, without salt, 35 g Peas, green, cooked, boiled, drained, without salt, 15 g Tomatoes, red, ripe, raw, year round average, 5 g Onions, raw, 5 g Butter oil, anhydrous
+- Palak dal — 35 g Spinach, cooked, boiled, drained, without salt, 45 g Lentils, mature seeds, cooked, boiled, without salt, 8 g Onions, raw, 3 g Butter oil, anhydrous
+- Matar pulao — 70 g Rice, white, long-grain, regular, cooked, unenriched, with salt, 20 g Peas, green, cooked, boiled, drained, without salt, 6 g Onions, raw, 4 g Butter oil, anhydrous
+- Chicken biryani — 55 g Rice, white, long-grain, regular, cooked, unenriched, with salt, 29 g Chicken, broilers or fryers, breast, meat only, cooked, roasted, 6 g Onions, raw, 5 g Yogurt, plain, whole milk, 5 g Butter oil, anhydrous
+- Egg biryani — 55 g Rice, white, long-grain, regular, cooked, unenriched, with salt, 29 g Egg, whole, cooked, hard-boiled, 6 g Onions, raw, 5 g Yogurt, plain, whole milk, 5 g Butter oil, anhydrous
+- Egg curry / dimer jhol — 50 g Egg, whole, cooked, hard-boiled, 15 g Potatoes, boiled, cooked without skin, flesh, without salt, 15 g Tomatoes, red, ripe, raw, year round average, 8 g Onions, raw, 4 g Butter oil, anhydrous
+- Idli · इडली — 28 g Rice flour, white, unenriched, 9 g Mungo beans, mature seeds, raw
+- Dosa · डोसा — 35 g Rice flour, white, unenriched, 11 g Mungo beans, mature seeds, raw, 4 g Butter oil, anhydrous
+- Besan chilla — 40 g Chickpea flour (besan), 8 g Onions, raw, 7 g Tomatoes, red, ripe, raw, year round average, 4 g Butter oil, anhydrous
+- Aloo paratha — 40 g Wheat flour, whole-grain (Includes foods for USDA's Food Distribution Program), 35 g Potatoes, boiled, cooked without skin, flesh, without salt, 7 g Butter oil, anhydrous
+- Curd rice — 55 g Rice, white, long-grain, regular, cooked, unenriched, with salt, 43 g Yogurt, plain, whole milk, 2 g Butter oil, anhydrous
+- Kadhi — 50 g Yogurt, plain, whole milk, 8 g Chickpea flour (besan), 3 g Butter oil, anhydrous
+- Kachumber — 50 g Cucumber, with peel, raw, 30 g Tomatoes, red, ripe, raw, year round average, 20 g Onions, raw
+- Cucumber raita — 35 g Cucumber, with peel, raw, 65 g Yogurt, plain, whole milk
+- Dahi / curd — 100 g Yogurt, plain, whole milk
+- Sweet lassi — 75 g Yogurt, plain, whole milk, 9 g Sugars, granulated
+- Chaas — 45 g Yogurt, plain, whole milk
+- Kheer / payesh — 25 g Rice, white, long-grain, regular, cooked, unenriched, with salt, 65 g Milk, whole, 3.25% milkfat, with added vitamin D, 10 g Sugars, granulated
+- Masala chai with sugar — 50 g Milk, whole, 3.25% milkfat, with added vitamin D, 6 g Sugars, granulated
