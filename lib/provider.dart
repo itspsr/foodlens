@@ -15,7 +15,7 @@ class ProviderConfig {
   }
  }
  Uri get url=>endpoint.replace(path:'${endpoint.path.replaceFirst(RegExp(r"/+$"),"")}/chat/completions');
- Future<Json> request(Object data,{http.Client? transport})async{
+ Future<Json> request(Object data,{http.Client? transport,void Function(int,int)? onUsage})async{
   final photo=data is Uint8List;
   final client=transport??http.Client();
   try{
@@ -43,7 +43,9 @@ class ProviderConfig {
     buffer.add(chunk);
     if(buffer.length>262144)throw 'Provider response too large.';
    }
-   final value=jsonDecode(utf8.decode(buffer.takeBytes()))['choices'][0]['message']['content'];
+   final decoded=jsonDecode(utf8.decode(buffer.takeBytes()));
+   final u=decoded["usage"];if(u is Map && u["prompt_tokens"] is int && u["completion_tokens"] is int)onUsage?.call(u["prompt_tokens"],u["completion_tokens"]);
+   final value=decoded['choices'][0]['message']['content'];
    if(value is! String||value.trim().isEmpty)throw 'Empty AI result.';
    if(photo)return validateScan(jsonDecode(value));
    if(value.length>2000)throw 'Report too long. Please retry.';

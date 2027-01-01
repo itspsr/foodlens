@@ -36,10 +36,14 @@ def capture(label,name):
             if name!="journal": pathlib.Path('captures/'+name+'.png').write_bytes(adb('exec-out','screencap','-p'))
             return button
     raise RuntimeError('Could not verify '+label)
+tap(capture('Get started','welcome'))
 tap(capture('Enter manually','home'))
 capture('Add food','editor')
 adb("shell","input","keyevent","4")
 time.sleep(2)
 tap(capture("Connect your AI","journal"))
-capture("Use for session","connection")
+capture("Choose a provider","connection")
+adb("shell","input","keyevent","4")
+tap(capture("Progress","journal"))
+capture("Your progress","progress")
 PY

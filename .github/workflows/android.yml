@@ -17,6 +17,7 @@ jobs:
           channel: stable
           cache: true
       - run: bash prepare.sh
+      - run: dart format lib test
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
       - run: flutter build appbundle --release
@@ -25,7 +26,7 @@ jobs:
           flutter build apk --release
           mkdir -p output
           cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/bundle/release/app-release.aab output/
-          cp "$ANDROID_HOME/build-tools/36.0.0/lib/apksigner.jar" output/
+          cp "$(find "$ANDROID_HOME/build-tools" -name apksigner.jar | sort -V | tail -1)" output/
       - uses: actions/upload-artifact@v6
         with:
           name: internal-verification-only

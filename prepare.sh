@@ -10,6 +10,7 @@ sed -i -e 's/android:label="foodlens"/android:label="FoodLens" android:allowBack
 fi
 sed -i 's/targetSdk = flutter.targetSdkVersion/targetSdk = 36/' android/app/build.gradle.kts
 grep -q 'targetSdk = 36' android/app/build.gradle.kts
+sed -i "s/minSdk = flutter.minSdkVersion/minSdk = 26/" android/app/build.gradle.kts
 flutter pub get
 python3 - <<'PY'
 from pathlib import Path
