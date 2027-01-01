@@ -1,3 +1,4 @@
+import 'dart:typed_data' show BytesBuilder;
 import 'dart:isolate';
 import 'package:cryptography/cryptography.dart' show Sha256;
 import 'package:local_auth/local_auth.dart';
@@ -71,7 +72,7 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver{
  }
  @override void dispose(){WidgetsBinding.instance.removeObserver(this);super.dispose();}
  Future<void> refreshWidget()async{
- final saved=within(history,1);
+ final saved=periodItems(history,1);
  try{await device.invokeMethod('widget',profile['widget']==true&&profile['lock']!=true?'${total(saved,"calories").round()} kcal  •  ${total(saved,"protein").round()} g protein':'');}catch(_){}
  }
  Future<void> saveProfile()async{
@@ -203,7 +204,7 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver{
  }
  Future<String> thumbnail(Uint8List bytes)=>compute(makeThumbnail,bytes);
  Widget metrics(){
- final meal=within(history,span);
+ final meal=periodItems(history,span);
  final weights=Map<String,dynamic>.from(profile['weights']??{});
  final dates=weights.keys.toList()..sort();
  final b=bmi(profile['kg'],profile['cm']);
@@ -237,7 +238,7 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver{
  Widget panel(List<Widget> children)=>Container(padding:const EdgeInsets.all(18),decoration:BoxDecoration(color:Theme.of(context).colorScheme.surfaceContainerHigh,borderRadius:BorderRadius.circular(24)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:children));
  void sharePeriod(List<Json> values)=>run(()async{
  final doc=pw.Document();
- doc.addPage(pw.MultiPage(build:(_)=>[pw.Header(text:'FoodLens | $span day summary through $today'),pw.Text(summary(values)),for(final h in history)if(within([h],span).isNotEmpty)pw.Paragraph(text:'${h["date"]}  ${summary(List<Json>.from(h["items"]))}'),pw.Text(notice)]));
+ doc.addPage(pw.MultiPage(build:(_)=>[pw.Header(text:'FoodLens | $span day summary through $today'),pw.Text(summary(values)),for(final h in history)if(periodItems([h],span).isNotEmpty)pw.Paragraph(text:'${h["date"]}  ${summary(List<Json>.from(h["items"]))}'),pw.Text(notice)]));
  await Printing.sharePdf(bytes:await doc.save(),filename:'FoodLens-$today.pdf');
  });
  Widget choices(String label,String field,List<String> options)=>Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
@@ -418,7 +419,7 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver{
  FilledButton(onPressed:()async{await (await prefs).setBool('welcomed',true);if(mounted)setState(()=>intro=false);},child:const Text('Get started')),
  TextButton(onPressed:()=>launchUrl(Uri.parse(policy)),child:const Text('Privacy policy'))])));
  final title=Theme.of(context).textTheme.titleLarge;
- final saved=within(history,1);
+ final saved=periodItems(history,1);
  final dark=Theme.of(context).brightness==Brightness.dark;
  final energy=[total(items,'protein')*4,total(items,'carbs')*4,total(items,'fat')*9];
  final sum=energy.reduce((a,b)=>a+b);

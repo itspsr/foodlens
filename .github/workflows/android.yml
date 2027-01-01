@@ -18,6 +18,13 @@ jobs:
           cache: true
       - run: bash prepare.sh
       - run: dart format lib test
+      - uses: actions/upload-artifact@v6
+        with:
+          name: formatted-source
+          path: |
+            lib
+            test
+            pubspec.lock
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
       - run: flutter build appbundle --release

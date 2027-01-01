@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter/services.dart';
 import 'meal.dart';
@@ -9,7 +8,7 @@ const device=MethodChannel('foodlens/device');
 String dayKey(DateTime date)=>date.toLocal().toString().substring(0,10);
 String get today=>dayKey(DateTime.now());
 double? bmi(num? kg,num? cm)=>kg!=null&&cm!=null&&kg>0&&cm>0?kg*10000/(cm*cm):null;
-List<Json> within(List<Json> meals,int days,{DateTime? now}){
+List<Json> periodItems(List<Json> meals,int days,{DateTime? now}){
  final date=now??DateTime.now();
  final start=dayKey(DateTime(date.year,date.month,date.day-days+1));
  return meals.where((m){final day=m['date'].toString().split(' ').first;return day.compareTo(start)>=0&&day.compareTo(dayKey(date))<=0;}).expand<Json>((m)=>List<Json>.from(m['items'])).toList();

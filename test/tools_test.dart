@@ -24,7 +24,7 @@ void main(){
  });
  test('calendar window excludes tomorrow and respects month boundaries',(){
  final m=<Json>[for(final date in ['2026-12-25','2026-12-26','2027-01-01','2027-01-02']){'date':date,'items':<Json>[{'name':'test'}]}];
- expect(within(m,7,now:DateTime(2027)).length,2);
+ expect(periodItems(m,7,now:DateTime(2027)).length,2);
  expect(bmi(81,180),25);
  expect(bmi(null,180),null);
  });
