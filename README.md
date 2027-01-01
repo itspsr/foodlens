@@ -73,6 +73,8 @@ Never pass server credentials as Dart defines. Run the backend tests with the [d
 
 ## Verification and roadmap
 
+[2.0 validation report](play/VERIFICATION.md) · [Signed APK and AAB checksums](play/SHA256SUMS)
+
 The CI workflow runs Dart analysis, Flutter tests, API tests, Android builds and emulator captures. Check the individual job results. The [release checklist](play/README.md) covers hardware, live model accuracy, feedback moderation, privacy and Play review. Upcoming work includes broader regional language coverage and measured portion accuracy on Indian dishes. Report issues without credentials, private photos or health information.
 
 MIT for project code. Data, models and dependencies follow their respective terms.
