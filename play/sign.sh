@@ -1,8 +1,11 @@
 #!/bin/bash
 set -euo pipefail
-: "${UPLOAD_STORE:?Absolute path to JKS required}" "${UPLOAD_ALIAS:?Alias required}" "${STORE_PASSWORD:?Store password required}" "${KEY_PASSWORD:?Key password required}" "${API_URL:?HTTPS origin required}"
+: "${UPLOAD_STORE:?Absolute path to JKS required}" "${UPLOAD_ALIAS:?Alias required}" "${STORE_PASSWORD:?Store password required}" "${KEY_PASSWORD:?Key password required}"
+API_URL=${API_URL:-}
+if [[ -n "$API_URL" ]]; then
 [[ "$API_URL" =~ ^https://[a-zA-Z0-9.-]+(:[0-9]+)?$ ]]
 curl --fail --silent "$API_URL/health" | python3 -c 'import json,sys; assert json.load(sys.stdin)["ready"] is True'
+fi
 flutter analyze --no-fatal-infos
 flutter test
 buildfile=android/app/build.gradle.kts

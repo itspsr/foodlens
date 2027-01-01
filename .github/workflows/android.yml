@@ -20,6 +20,7 @@ jobs:
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
       - run: flutter build appbundle --release
+      - run: jarsigner -verify build/app/outputs/bundle/release/app-release.aab
       - uses: actions/upload-artifact@v6
         with:
           name: internal-verification-only

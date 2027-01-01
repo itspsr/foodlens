@@ -18,7 +18,7 @@ Run `python3 -m http.server 8000 --directory docs` and visit http://localhost:80
 MIT license
 
 ## Android development
-Install stable Flutter and the Android SDK. On a clean checkout run `bash prepare.sh` once to generate the Android runner and install packages. Then run `flutter analyze --no-fatal-infos`, `flutter test` and `flutter run --dart-define=API_URL="$API_URL"`. Set API_URL to your HTTPS backend origin without a trailing slash. Without it only local features are available. The default CI release build uses a test signature and is for verification only.
+Install stable Flutter and the Android SDK. On a clean checkout run `bash prepare.sh` once to generate the Android runner and install packages. Then run `flutter analyze --no-fatal-infos`, `flutter test` and `flutter run --dart-define=API_URL="$API_URL"`. Set API_URL to your HTTPS backend origin without a trailing slash. Without API_URL use Connect your AI to select your own provider or use manual entry. The default CI release build uses a test signature and is for verification only.
 
 ## AI service
 [Deploy FastAPI](server/DEPLOY.md). GPT-6.3 Astra reads a compressed image. Muse Spark 1.3 receives reviewed nutrient amounts for the separate written report. Offline mode supports manual nutrition labels, local calculations, meal history and PDF exports. Recognition and feedback require a connection.
@@ -26,3 +26,8 @@ Install stable Flutter and the Android SDK. On a clean checkout run `bash prepar
 [Play listing and signing](play/README.md) · [Android and API checks](https://github.com/itspsr/foodlens/actions/workflows/android.yml)
 
 Use JDK 21 for Android builds. Scanning, generated reports and moderation require a configured service. A successful CI run does not certify AI accuracy or Play acceptance.
+
+### Connect your own AI
+Open **Connect your AI**, select OpenAI, Meta or Custom, check the HTTPS base URL and model ID, then enter a restricted provider key if required. Select **Use for session**. The direct path sends requests straight to that host over Chat Completions. It needs image and JSON support for scans. Direct mode uses the same selected model for the report. Reopen settings to disconnect. No developer account or FoodLens API subscription is required. Providers may charge separately.
+
+The optional server deployment instead uses OpenAI for images and Meta for reports. The default standalone build opens a GitHub issue form for feedback with the category only. Submission needs GitHub sign-in. The configured backend accepts private feedback in the app.

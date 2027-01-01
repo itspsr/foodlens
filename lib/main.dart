@@ -1,3 +1,4 @@
+import 'provider.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -36,6 +37,38 @@ class Journal extends StatefulWidget{
  @override State<Journal> createState()=>_JournalState();
 }
 class _JournalState extends State<Journal>{
+ ProviderConfig? provider;
+ String get destination=>provider?.endpoint.authority??'FoodLens';
+ Future<void> connect()async{
+ final url=TextEditingController(text:provider?.endpoint.toString()??'https://api.openai.com/v1');
+ final model=TextEditingController(text:provider?.model??'gpt-6.3-astra');
+ final token=TextEditingController();
+ String warning='';
+ final result=await showDialog<Object>(context:context,builder:(c)=>StatefulBuilder(builder:(c,refresh)=>AlertDialog(
+ title:const Text('Connect your AI'),
+ content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
+ const Text('Choose a trusted OpenAI-compatible provider. Photos need vision and JSON support. Your provider can retain inputs and charge your account.'),
+ Wrap(children:[
+ for(final p in [('OpenAI','https://api.openai.com/v1','gpt-6.3-astra'),('Meta','https://api.meta.ai/v1','muse-spark-1.3'),('Custom','','')])
+ TextButton(onPressed:(){url.text=p.$2;model.text=p.$3;token.clear();},child:Text(p.$1))]),
+ TextField(controller:url,autocorrect:false,enableSuggestions:false,onChanged:(_)=>token.clear(),decoration:const InputDecoration(labelText:'HTTPS base URL',helperText:'App adds /chat/completions')),
+ const SizedBox(height:12),
+ TextField(controller:model,autocorrect:false,enableSuggestions:false,decoration:const InputDecoration(labelText:'Model ID')),
+ const SizedBox(height:12),
+ TextField(controller:token,obscureText:true,enableSuggestions:false,autocorrect:false,enableIMEPersonalizedLearning:false,decoration:const InputDecoration(labelText:'API key if required')),
+ const SizedBox(height:10),
+ const Text('Session only. Settings and key are cleared on disconnect or app process exit. Use a restricted key. No sign-in test is performed.'),
+ if(warning.isNotEmpty)Text(warning,style:const TextStyle(color:Colors.red))
+ ])),
+ actions:[
+ if(provider!=null)TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('Disconnect')),
+ TextButton(onPressed:()=>Navigator.pop(c),child:const Text('Cancel')),
+ FilledButton(onPressed:(){
+ try{final value=ProviderConfig(Uri.parse(url.text.trim()),model.text.trim(),token.text.trim());Navigator.pop(c,value);}
+ catch(_){refresh(()=>warning='Check the HTTPS base URL, model ID and key format.');}
+ },child:const Text('Use for session'))])));
+ if(mounted&&result!=null)setState((){provider=result is ProviderConfig?result:null;error='';});
+ }
  final prefs=SharedPreferences.getInstance();
  List<Json> items=[],history=[];
  String report='',error='';
@@ -57,6 +90,7 @@ class _JournalState extends State<Journal>{
  }finally{if(mounted)setState(()=>busy=false);}
  }
  Future<Json> post(String path,Object data)async{
+ if(provider!=null&&path!='feedback')return provider!.request(data);
  if(!base.startsWith('https://'))throw 'Online analysis is not configured. Enter a meal manually.';
  final photo=data is Uint8List;
  final r=await http.post(Uri.parse('$base/$path'),headers:{'Content-Type':photo?'image/jpeg':'application/json'},body:photo?data:jsonEncode(data)).timeout(const Duration(seconds:95));
@@ -69,7 +103,8 @@ class _JournalState extends State<Journal>{
  TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('Cancel')),
  FilledButton(onPressed:()=>Navigator.pop(c,true),child:Text(button))]))??false;
  void scan(ImageSource source)=>run(()async{
- if(!await confirm('Analyze a meal?','The selected photo goes to FoodLens and OpenAI for estimates. Avoid people and private details. A successful scan replaces the current unsaved meal.','Choose photo'))return;
+ if(provider==null&&base.isEmpty){await connect();if(!mounted||provider==null)return;}
+ if(!await confirm('Analyze a meal?','The selected photo goes to ${provider==null?'FoodLens and OpenAI':destination} for estimates. Provider charges may apply. Avoid people and private details. A successful scan replaces the current unsaved meal.','Choose photo'))return;
  final file=await ImagePicker().pickImage(source:source,maxWidth:1440,maxHeight:1440,requestFullMetadata:false);
  if(file==null)return;
  final result=await post('scan',await compute(compress,await file.readAsBytes()));
@@ -109,10 +144,15 @@ class _JournalState extends State<Journal>{
  });
  }
  void feedback()=>run(()async{
- final reason=await showDialog<String>(context:context,builder:(c)=>SimpleDialog(title:const Text('Send current items and report for review? No photo. Kept for up to 30 days.'),children:[
+ final reason=await showDialog<String>(context:context,builder:(c)=>SimpleDialog(title:Text(base.isEmpty?'Open a public GitHub report with only the category? Review and submit on GitHub. Never include private data.':'Send current items and report for review? No photo. Kept for up to 30 days.'),children:[
  for(final r in ['Wrong','Offensive'])SimpleDialogOption(onPressed:()=>Navigator.pop(c,r),child:Text('Report as ${r.toLowerCase()}')),
  SimpleDialogOption(onPressed:()=>Navigator.pop(c),child:const Text('Cancel'))]));
  if(reason==null)return;
+ if(base.isEmpty){
+ final link=Uri.https('github.com','/itspsr/foodlens/issues/new',{'title':'FoodLens AI feedback – $reason','body':'I encountered a ${reason.toLowerCase()} AI result. Please review this category. No private meal details attached.'});
+ if(!await launchUrl(link,mode:LaunchMode.inAppBrowserView))throw 'Unable to open GitHub.';
+ return;
+ }
  final result=await post('feedback',{'items':items,'report':report,'reason':reason});
  message('Report received. Reference ${result["id"]}');
  });
@@ -127,7 +167,7 @@ class _JournalState extends State<Journal>{
  final title=Theme.of(context).textTheme.titleLarge;
  final energy=[total(items,'protein')*4,total(items,'carbs')*4,total(items,'fat')*9];
  final sum=energy.reduce((a,b)=>a+b);
- return Scaffold(appBar:AppBar(title:const Text('◉ FoodLens',style:TextStyle(fontWeight:FontWeight.bold,color:green)),actions:[
+ return Scaffold(appBar:AppBar(leading:Padding(padding:const EdgeInsets.all(10),child:ClipRRect(borderRadius:BorderRadius.circular(12),child:Image.asset('play/icon.png'))),titleSpacing:0,title:const Text('FoodLens',style:TextStyle(fontWeight:FontWeight.bold,color:green)),actions:[
  TextButton(onPressed:()=>launchUrl(Uri.parse(policy)),child:const Text('Privacy'))]),
  body:SafeArea(child:AbsorbPointer(absorbing:busy,child:ListView(padding:const EdgeInsets.all(18),children:[
  if(busy)const LinearProgressIndicator(),
@@ -137,6 +177,10 @@ class _JournalState extends State<Journal>{
  FilledButton.icon(onPressed:()=>scan(ImageSource.camera),icon:const Icon(Icons.camera_alt),label:const Text('Camera')),
  OutlinedButton.icon(onPressed:()=>scan(ImageSource.gallery),icon:const Icon(Icons.photo),label:const Text('Gallery')),
  TextButton(onPressed:items.length<20?()=>edit():null,child:const Text('Enter manually'))]),
+ ListTile(contentPadding:EdgeInsets.zero,leading:const Icon(Icons.tune,color:green),
+ title:Text(provider==null?'Connect your AI':destination),
+ subtitle:Text(provider?.model??(base.isEmpty?'Use your own model or API key':'Optional provider override')),
+ trailing:const Icon(Icons.chevron_right),onTap:connect),
  if(error.isNotEmpty)Text(error,style:const TextStyle(color:Colors.red)),
  if(items.isNotEmpty)...[
  Card(color:green,child:Padding(padding:const EdgeInsets.all(20),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
@@ -148,7 +192,7 @@ class _JournalState extends State<Journal>{
  for(int j=0;j<items.length;j++)food(j),
  if(report.isNotEmpty)SelectableText(report),
  Wrap(spacing:8,children:[
- FilledButton(onPressed:()=>run(()async{if(await confirm('Generate report?','Send the listed foods and nutrients to FoodLens and Meta for a written summary.','Send'))report=(await post('report',{'items':items}))['report'];}),child:const Text('AI report')),
+ FilledButton(onPressed:()=>run(()async{if(provider==null&&base.isEmpty){await connect();if(!mounted||provider==null)return;}if(await confirm('Generate report?','Send the listed foods and nutrients to ${provider==null?'FoodLens and Meta':destination} for a written summary. Provider charges may apply.','Send'))report=(await post('report',{'items':items}))['report'];}),child:const Text('AI report')),
  OutlinedButton(onPressed:share,child:const Text('Share PDF')),
  OutlinedButton(onPressed:()=>run(()async{
  await persist([{'date':DateTime.now().toLocal().toString().split('.').first,'items':jsonDecode(jsonEncode(items)),'report':report},...history]);message('Saved on this device.');
@@ -156,7 +200,16 @@ class _JournalState extends State<Journal>{
  TextButton(onPressed:feedback,child:const Text('Report wrong or offensive AI result')),
  TextButton(onPressed:()=>setState((){items=[];report='';revision++;}),child:const Text('Clear current meal'))])],
  const Divider(),Text('Meal history',style:title),
- if(history.isEmpty)const Text('Saved meals will appear here, even offline.'),
+ if(history.isEmpty)const Padding(padding:EdgeInsets.only(top:8),child:Text('Saved meals will appear here, even offline.')),
+ if(history.isEmpty && items.isEmpty)Container(
+ margin:const EdgeInsets.only(top:24),padding:const EdgeInsets.all(20),
+ decoration:BoxDecoration(color:const Color(0xffdfedda),borderRadius:BorderRadius.circular(24)),
+ child:const Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+ Icon(Icons.center_focus_strong,size:36,color:green),SizedBox(height:12),
+ Text('For a clearer estimate',style:TextStyle(fontSize:20,color:green,fontWeight:FontWeight.bold)),
+ SizedBox(height:8),Text('Photograph the whole plate from above in good light. Keep each dish visible.'),
+ SizedBox(height:14),Text('Check portions in grams. A photo can miss ingredients like oil or ghee.'),
+ ])),
  for(final h in history)ListTile(title:Text(h['date']),subtitle:Text(summary(List<Json>.from(h['items']))),
  onTap:()=>setState((){items=List<Json>.from(jsonDecode(jsonEncode(h['items'])));report=h['report'];revision++;}),
  trailing:IconButton(tooltip:'Delete meal',onPressed:()=>run(()async{if(await confirm('Delete meal?',h['date'],'Delete'))await persist([...history]..remove(h));}),icon:const Icon(Icons.delete_outline))),

@@ -18,4 +18,6 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
 flutter:
+  assets:
+    - play/icon.png
   uses-material-design: true
