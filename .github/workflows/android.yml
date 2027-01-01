@@ -1,5 +1,17 @@
 name: Android
-on: [push, workflow_dispatch]
+on:
+  push:
+    paths:
+      - "lib/**"
+      - "native/**"
+      - "assets/**"
+      - "server/**"
+      - "test/**.dart"
+      - "pubspec.*"
+      - "prepare.sh"
+      - "play/icon.png"
+      - "play/sign.sh"
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

@@ -1,40 +1,78 @@
-![FoodLens](play/feature.jpg)
+<div align="center">
+  <img src="play/icon.png" width="94" alt="FoodLens plate and camera logo">
+  <h1>FoodLens for Android</h1>
+  <p>Track a thali, a snack or a full day of meals. Start offline and choose your own AI.</p>
 
-# FoodLens · Android
+[![Android build](https://github.com/itspsr/foodlens/actions/workflows/android.yml/badge.svg?branch=main)](https://github.com/itspsr/foodlens/actions/workflows/android.yml)
+[![Site checks](https://github.com/itspsr/foodlens/actions/workflows/pages-check.yml/badge.svg)](https://github.com/itspsr/foodlens/actions/workflows/pages-check.yml)
+[![Android 8+](https://img.shields.io/badge/Android-8%2B-155542?logo=android)](https://itspsr.github.io/foodlens/)
+[![Flutter](https://img.shields.io/badge/Flutter-Dart-086CAD?logo=flutter)](https://flutter.dev/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-optional-007768?logo=fastapi)](server/DEPLOY.md)
+[![MIT](https://img.shields.io/badge/license-MIT-203B31)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/itspsr/foodlens?style=flat)](https://github.com/itspsr/foodlens/stargazers)
 
-Photograph a meal, check the portions and see how each dish contributes to your calories, protein, carbohydrates and fat. Designed for Indian meals, including mixed plates.
+[Website](https://itspsr.github.io/foodlens/) · [Privacy](https://itspsr.github.io/foodlens/privacy.html) · [Support](https://itspsr.github.io/foodlens/contact.html) · [Play checklist](play/README.md)
+</div>
 
-[Website](https://itspsr.github.io/foodlens/) · [Privacy](https://itspsr.github.io/foodlens/privacy.html) · [Support](https://github.com/itspsr/foodlens/issues)
+## Android 2.0 preview
 
-**Coming soon.** Estimates only, not medical advice. Hidden ingredients and portion sizes can change the result.
+<img src="play/feature.jpg" alt="FoodLens with an Indian thali" width="100%">
 
-## Android preview
-<img src="play/screenshots/home.png" alt="Home screen" width="30%"> <img src="play/screenshots/editor.png" alt="Nutrition editor" width="30%"> <img src="play/screenshots/connection.png" alt="AI connection settings" width="30%">
+**Coming soon on Google Play.** This repository contains an Android app. The website hosts the tour, privacy notice and support pages. Food estimates vary by serving and recipe. Estimates only, not medical advice.
 
-Captured on an Android emulator. [Build and test run](https://github.com/itspsr/foodlens/actions/runs/53166971444).
+## What you can do
 
-- Use the camera or gallery, check the estimated dishes and correct grams to update the macro chart. Changing the food name alone does not fetch new nutrition values. Edit the per-100 g values when replacing a dish.
-- Enter nutrition labels offline, save or delete meals and share PDF reports.
-- Connect your own AI for photo recognition and written summaries, or deploy the optional backend.
+| Mode | Workflow | What you need |
+|---|---|---|
+| Offline journal | Search 7,813 entries, enter grams, edit nutrients, save meals and export PDFs | Android 8+ |
+| On-device tools | Image label suggestions, menu search, package text recognition and barcode scanning | Camera or selected photo. Product lookup needs internet |
+| Personal AI | Estimate items and portions from a photo, review results, request a report | Your compatible HTTPS endpoint, model and any required key |
+| Hosted AI | OpenAI photo analysis, Meta summaries and in-app feedback | A configured [FastAPI service](server/DEPLOY.md) |
 
-**Roadmap** — Verify live provider behavior and portion accuracy on Indian meals, test physical cameras, deletion and PDF sharing, review feedback handling and complete Play internal testing.
+The 28 Indian entries include staple foods and estimated recipes. See [ingredient weights and USDA sources](assets/SOURCES.md). Review oil, sauces and grams manually. The bundled classifier provides possible labels, not automatic portion measurements. Product data is from [Open Food Facts](https://world.openfoodfacts.org/) under [ODbL](https://opendatacommons.org/licenses/odbl/1-0/).
 
-## Setup
-Run `python3 -m http.server 8000 --directory docs` and visit http://localhost:8000. GitHub Pages serves main /docs. The site is informational. The nutrition tool runs on Android.
+## Inside the app
 
-MIT license
+<img src="play/screenshots/welcome.png" alt="Welcome" width="23%"> <img src="play/screenshots/home.png" alt="Android food journal" width="23%"> <img src="play/screenshots/editor.png" alt="Edit per-100 g values" width="23%"> <img src="play/screenshots/progress.png" alt="Progress and goal settings" width="23%">
+
+[Android 2.0 emulator captures and verification](https://github.com/itspsr/foodlens/actions/runs/53169852602). The connection screen is excluded to protect credentials.
+
+## First meal
+
+1. Tap **Get started** and **Search offline foods**. Search for roti or khichdi. Select a match and change the grams. Use the swap icon to replace a food with its nutrient values.
+2. Review kcal, grams of each macro and energy share. Save the meal to include it in the dashboard. Use **Progress** for daily, 7-day and 30-day reports, goals, weight, adult BMI and water tracking.
+3. Use **Settings** to configure light, dark or AMOLED appearance, main control translations, a reminder, device unlock, local thumbnails or an encrypted backup. Keep the passphrase safe. Restore replaces saved meals and goals. Provider credentials are excluded.
+4. The optional home widget shows daily energy and protein when enabled and the app lock is off. Reading steps requires Android 14+, Health Connect, data and permission. Voice search depends on your Android speech service.
+
+## Connect your own AI
+
+Choose OpenAI, Meta, Gemini, OpenRouter, Groq, Ollama or Custom in **Connect your AI**. Check the host before entering a restricted key. Ollama needs a trusted HTTPS proxy with an OpenAI-compatible base URL ending in /v1. The app appends /models or /chat/completions. Do not put secrets in URLs.
+
+**Test connection** requests the model list. Models differ in vision and JSON support. Select a compatible ID or type it manually. The same model handles scans and reports in direct mode. Costs use token counts returned by the provider and rates you enter. Check provider billing. Session mode is the default. Optional encrypted connections use Android Keystore. Disconnect closes the active connection and the bin removes a saved entry.
+
+To try a different on-device classifier, use a trusted ML Kit compatible TFLite model with embedded labels, a direct HTTPS URL and an independently verified SHA-256 checksum. The size limit is 32 MB. Select the bundled model again if inference fails.
 
 ## Android development
-Install stable Flutter and the Android SDK. On a clean checkout run `bash prepare.sh` once to generate the Android runner and install packages. Then run `flutter analyze --no-fatal-infos`, `flutter test` and `flutter run --dart-define=API_URL="$API_URL"`. Set API_URL to your HTTPS backend origin without a trailing slash. Without API_URL use Connect your AI to select your own provider or use manual entry. The default CI release build uses a test signature and is for verification only.
 
-## AI service
-[Deploy FastAPI](server/DEPLOY.md). GPT-6.3 Astra reads a compressed image. Muse Spark 1.3 receives reviewed nutrient amounts for the separate written report. Offline mode supports manual nutrition labels, local calculations, meal history and PDF exports. Recognition and feedback require a connection.
+Use Linux, Flutter stable, JDK 21, Python 3 and the Android SDK. On a clean checkout run:
 
-[Play listing and signing](play/README.md) · [Android and API checks](https://github.com/itspsr/foodlens/actions/workflows/android.yml)
+```bash
+bash prepare.sh
+flutter analyze --no-fatal-infos
+flutter test
+flutter run
+```
 
-Use JDK 21 for Android builds. Scanning, generated reports and moderation require a configured service. A successful CI run does not certify AI accuracy or Play acceptance.
+The script generates the Flutter Android runner, applies the native integration under native/ and installs dependencies. For hosted mode set API_URL to your own HTTPS origin without a trailing slash, then run:
 
-### Connect your own AI
-Open **Connect your AI**, select OpenAI, Meta or Custom, check the HTTPS base URL and model ID, then enter a restricted provider key if required. Select **Use for session**. The direct path sends requests straight to that host over Chat Completions. It needs image and JSON support for scans. Direct mode uses the same selected model for the report. Reopen settings to disconnect. No developer account or FoodLens API subscription is required. Providers may charge separately.
+```bash
+flutter run --dart-define=API_URL="$API_URL"
+```
 
-The optional server deployment instead uses OpenAI for images and Meta for reports. The default standalone build opens a GitHub issue form for feedback with the category only. Submission needs GitHub sign-in. The configured backend accepts private feedback in the app.
+Never pass server credentials as Dart defines. Run the backend tests with the [deployment guide](server/DEPLOY.md). Build verification artifacts use a temporary Android signature. Production upload keys belong outside the repository. See [signing and Play review](play/README.md).
+
+## Verification and roadmap
+
+The CI workflow runs Dart analysis, Flutter tests, API tests, Android builds and emulator captures. Check the individual job results. The [release checklist](play/README.md) covers hardware, live model accuracy, feedback moderation, privacy and Play review. Upcoming work includes broader regional language coverage and measured portion accuracy on Indian dishes. Report issues without credentials, private photos or health information.
+
+MIT for project code. Data, models and dependencies follow their respective terms.

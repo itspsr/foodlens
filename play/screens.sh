@@ -33,7 +33,7 @@ def capture(label,name):
             continue
         button=next((n for n,t in zip(nodes,labels) if label in t and n.get('package')=='com.itspsr.foodlens'),None)
         if button is not None:
-            if name!="journal": pathlib.Path('captures/'+name+'.png').write_bytes(adb('exec-out','screencap','-p'))
+            if name not in ("journal","connection"): pathlib.Path('captures/'+name+'.png').write_bytes(adb('exec-out','screencap','-p'))
             return button
     raise RuntimeError('Could not verify '+label)
 tap(capture('Get started','welcome'))
