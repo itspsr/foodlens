@@ -47,7 +47,7 @@ class FoodWidget: AppWidgetProvider(){
 }
 class Reminder:BroadcastReceiver(){
  override fun onReceive(c:Context,i:Intent){
-  val nm=c.getSystemService(NotificationManager::class.java)
+  val nm=requireNotNull(c.getSystemService(NotificationManager::class.java))
   val builder=if(Build.VERSION.SDK_INT>=26){
    nm.createNotificationChannel(NotificationChannel("meals","Meal reminders",NotificationManager.IMPORTANCE_DEFAULT))
    Notification.Builder(c,"meals")
@@ -63,7 +63,7 @@ class MainActivity:FlutterFragmentActivity(){
  private var reminderTime=0
  private fun finishReply(value:Any?){val r=reply;reply=null;bytes=null;r?.success(value)}
  private fun schedule(minutes:Int){
-  val alarm=getSystemService(AlarmManager::class.java)
+  val alarm=requireNotNull(getSystemService(AlarmManager::class.java))
   val pending=PendingIntent.getBroadcast(this,7,Intent(this,Reminder::class.java),PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
   alarm.cancel(pending)
   if(minutes>=0){

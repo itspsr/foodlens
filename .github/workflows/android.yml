@@ -11,7 +11,9 @@ jobs:
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: "21"
+          cache: gradle
+          cache-dependency-path: native/setup.py
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -37,7 +39,13 @@ jobs:
       - uses: actions/upload-artifact@v6
         with:
           name: internal-verification-only
-          path: output/
+          path: output/app-release.aab
+      - uses: actions/upload-artifact@v6
+        with:
+          name: apk-verification-only
+          path: |
+            output/app-release.apk
+            output/apksigner.jar
   api:
     runs-on: ubuntu-latest
     steps:
@@ -48,6 +56,8 @@ jobs:
       - run: pip install -r server/requirements.txt pytest
       - run: cd server && python -m pytest -q
   screenshots:
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -55,7 +65,9 @@ jobs:
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: "21"
+          cache: gradle
+          cache-dependency-path: native/setup.py
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
