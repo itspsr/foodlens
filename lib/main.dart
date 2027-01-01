@@ -36,7 +36,7 @@ class Journal extends StatefulWidget{
  @override State<Journal> createState()=>_JournalState();
 }
 class _JournalState extends State<Journal>{
- final prefs=SharedPreferencesAsync();
+ final prefs=SharedPreferences.getInstance();
  List<Json> items=[],history=[];
  String report='',error='';
  bool busy=false;
@@ -44,7 +44,7 @@ class _JournalState extends State<Journal>{
  @override void initState(){super.initState();load();}
  Future<void> load()async{
  try{
- final saved=await prefs.getString('meals');
+ final saved=(await prefs).getString('meals');
  if(mounted && saved!=null)setState(()=>history=List<Json>.from(jsonDecode(saved)));
  }catch(_){message('Could not read saved meals.');}
  }
@@ -78,7 +78,9 @@ class _JournalState extends State<Journal>{
  items=List<Json>.from(result['items']);revision++;report='';
  });
  Future<void> persist(List<Json> next)async{
- if(next.isEmpty){await prefs.remove('meals');}else{await prefs.setString('meals',jsonEncode(next));}
+ final store=await prefs;
+ final ok=next.isEmpty?await store.remove('meals'):await store.setString('meals',jsonEncode(next));
+ if(!ok)throw "Storage unavailable.";
  history=next;
  }
  void edit([int? index])async{
