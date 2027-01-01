@@ -9,3 +9,8 @@ sed -i -e 's/android:label="foodlens"/android:label="FoodLens" android:allowBack
 sed -i 's/targetSdk = flutter.targetSdkVersion/targetSdk = 36/' android/app/build.gradle.kts
 grep -q 'targetSdk = 36' android/app/build.gradle.kts
 flutter pub get
+python3 - <<'PY'
+from pathlib import Path
+for f in Path('android/app/src/main/res').glob('mipmap-*/ic_launcher.png'):
+    f.write_bytes(Path('play/icon.png').read_bytes())
+PY

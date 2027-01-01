@@ -18,3 +18,4 @@ __pycache__/
 *.apk
 .codex/
 android/
+generated_images/
