@@ -16,3 +16,6 @@ Photograph a meal, check the portions and see how each dish contributes to your 
 Run `python3 -m http.server 8000 --directory docs` and visit http://localhost:8000. GitHub Pages serves main /docs. The site is informational. The nutrition tool runs on Android.
 
 MIT license
+
+## Android development
+Install stable Flutter and the Android SDK. On a clean checkout run `bash prepare.sh` once to generate the Android runner and install packages. Then run `flutter analyze`, `flutter test` and `flutter run --dart-define=API_URL="$API_URL"`. Set API_URL to your HTTPS backend origin without a trailing slash. Without it only local features are available. The default CI release build uses a test signature and is for verification only.
