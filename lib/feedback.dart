@@ -13,8 +13,8 @@ Future<bool> sendFeedback(FeedbackReason reason, {http.Client? transport}) async
       ..body = jsonEncode({'reason': reason.name});
     final response = await client.send(request).timeout(const Duration(seconds: 12));
     if (response.statusCode < 200 || response.statusCode >= 300) return false;
-    final body = await response.stream.take(2).bytesToString().timeout(const Duration(seconds: 5));
-    return jsonDecode(body)['accepted'] == true;
+    final body = await response.stream.expand((chunk)=>chunk).take(513).toList().timeout(const Duration(seconds: 5));
+    return body.length<=512 && jsonDecode(utf8.decode(body))['accepted'] == true;
   } catch (_) {
     return false;
   } finally {

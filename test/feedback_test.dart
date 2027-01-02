@@ -19,7 +19,7 @@ void main() {
     });
   }
   test('does not acknowledge failed or incomplete submissions', () async {
-    for (final response in [Response('{"accepted":true}',429),Response('{}',200),Response('bad',200)]) {
+    for (final response in [Response('{"accepted":true}',429),Response('{}',200),Response('bad',200),Response(' '*513,200)]) {
       expect(await sendFeedback(FeedbackReason.wrong,transport:MockClient((_) async=>response)),isFalse);
     }
   });
