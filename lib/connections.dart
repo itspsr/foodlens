@@ -1,3 +1,4 @@
+import 'strings.dart';
 import 'dart:typed_data' show BytesBuilder;
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -157,12 +158,12 @@ class _ConnectionsState extends State<Connections> {
         child: ListView(
           padding: const EdgeInsets.all(18),
           children: [
-            const Text(
-              'Choose a provider',
+            Text(
+              tr('Choose a provider'),
               style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
             ),
-            const Text(
-              'Use a restricted key. The selected host receives your key and can retain requests or charge for usage.',
+            Text(
+              tr('Use a restricted key. The selected host receives your key and can retain requests or charge for usage.'),
             ),
             for (final p in saved)
               ListTile(
@@ -216,8 +217,8 @@ class _ConnectionsState extends State<Connections> {
               autocorrect: false,
               enableSuggestions: false,
               enableIMEPersonalizedLearning: false,
-              decoration: const InputDecoration(
-                labelText: 'API key if required',
+              decoration: InputDecoration(
+                labelText: tr('API key if required'),
               ),
             ),
             OutlinedButton.icon(
@@ -227,7 +228,7 @@ class _ConnectionsState extends State<Connections> {
                 info =
                     'Connected to the models endpoint. ${ids.length} IDs found. Vision support is separate.';
               }),
-              label: const Text('Test connection & find models'),
+              label: Text(tr('Test connection & find models')),
             ),
             if (waiting) const LinearProgressIndicator(),
             if (info.isNotEmpty) Text(info),
@@ -262,7 +263,7 @@ class _ConnectionsState extends State<Connections> {
               contentPadding: EdgeInsets.zero,
               value: remember,
               onChanged: (v) => setState(() => remember = v == true),
-              title: const Text('Save on this device'),
+              title: Text(tr('Save on this device')),
               subtitle: const Text(
                 'Encrypted using Android Keystore. Otherwise session only.',
               ),
@@ -281,12 +282,12 @@ class _ConnectionsState extends State<Connections> {
                 }
                 if (context.mounted) Navigator.pop(context, p);
               }),
-              child: Text(remember ? 'Save and use' : 'Use for session'),
+              child: Text(remember ? tr('Save and use') : tr('Use for session')),
             ),
             if (widget.initial != null)
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('Disconnect'),
+                child: Text(tr('Disconnect')),
               ),
             const Text(
               'Choose a model that accepts images and JSON responses. Testing only checks the model list.',

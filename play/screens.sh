@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 mkdir -p captures
-adb install -r build/app/outputs/flutter-apk/app-debug.apk
+adb install -r build/app/outputs/flutter-apk/app-release.apk
 adb shell wm size 1080x1920
 adb shell wm density 440
 adb shell input keyevent KEYCODE_WAKEUP

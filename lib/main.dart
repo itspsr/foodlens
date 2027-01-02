@@ -1,3 +1,4 @@
+import 'strings.dart';
 import 'dart:typed_data' show BytesBuilder;
 import 'dart:isolate';
 import 'package:cryptography/cryptography.dart' show Sha256;
@@ -12,13 +13,14 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
-import 'package:pdf/widgets.dart' as pw;
+import 'feedback.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:printing/printing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'meal.dart';
 
-const notice = 'Estimates only, not medical advice.';
+String get notice => tr('Estimates only, not medical advice.');
 const green = Color(0xff155542);
 const base = String.fromEnvironment('API_URL');
 const policy = 'https://itspsr.github.io/foodlens/privacy.html';
@@ -34,7 +36,12 @@ class FoodLens extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<int>(
     valueListenable: appearance,
-    builder: (context, theme, _) => MaterialApp(
+    builder: (context, theme, _) => ValueListenableBuilder<int>(
+      valueListenable: language,
+      builder: (context, lang, _) => MaterialApp(
+      locale: Locale(['en','hi','en','bn'][lang]),
+      supportedLocales: const [Locale('en'),Locale('hi'),Locale('bn')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       themeMode: theme == 0 ? ThemeMode.light : ThemeMode.dark,
       darkTheme: ThemeData(
         brightness: Brightness.dark,
@@ -66,11 +73,11 @@ class FoodLens extends StatelessWidget {
            icon:const Icon(Icons.lock),
            onPressed:()async{
              try{
-               if(await LocalAuthentication().authenticate(localizedReason:'Unlock FoodLens',persistAcrossBackgrounding:true))shield.value=false;
+               if(await LocalAuthentication().authenticate(localizedReason:tr('Unlock FoodLens'),persistAcrossBackgrounding:true))shield.value=false;
              }catch(_){}
-           },label:const Text('Unlock FoodLens')))),
+           },label:Text(tr('Unlock FoodLens'))))),
         ])),
-      home: const Journal(),
+      home: const Journal(),)
     ),
   );
 }
@@ -161,6 +168,7 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
   Future<void> saveProfile() async {
     if (!await (await prefs).setString('profile', jsonEncode(profile)))
       throw 'Could not store preferences.';
+    language.value = profile['language'] ?? 0;
     appearance.value = profile['theme'] ?? 0;
     await refreshWidget();
     if (mounted) setState(() {});
@@ -386,7 +394,7 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
     final src = await showDialog<ImageSource>(
       context: context,
       builder: (c) => SimpleDialog(
-        title: const Text('Choose an image'),
+        title: Text(tr('Choose an image')),
         children: [
           for (final s in ImageSource.values)
             SimpleDialogOption(
@@ -518,10 +526,10 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
           t('Your progress', 'आपकी प्रगति', 'Aapki progress', 'আপনার অগ্রগতি'),
         ),
         SegmentedButton<int>(
-          segments: const [
-            ButtonSegment(value: 1, label: Text('Today')),
-            ButtonSegment(value: 7, label: Text('7 days')),
-            ButtonSegment(value: 30, label: Text('30 days')),
+          segments: [
+            ButtonSegment(value: 1, label: Text(tr('Today'))),
+            ButtonSegment(value: 7, label: Text(tr('7 days'))),
+            ButtonSegment(value: 30, label: Text(tr('30 days'))),
           ],
           selected: {span},
           onSelectionChanged: (v) => setState(() => span = v.first),
@@ -545,7 +553,7 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
                   value:total(meal,field)/fields.skip(1).fold<double>(0,(v,k)=>v+total(meal,k)).clamp(1,double.infinity),
                 ),
               ],
-              const Text('Share by macro weight'),
+              Text(tr('Share by macro weight')),
             ],
             if (meal.isNotEmpty)
             TextButton(
@@ -567,7 +575,7 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
                 'kg': 'Log weight • kg',
               }[k]!,
             ),
-            trailing: Text(profile[k]?.toString() ?? 'Set'),
+            trailing: Text(profile[k]?.toString() ?? tr('Set')),
             onTap: () => run(
               () => number(
                 k,
@@ -630,7 +638,7 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
           ],
         ),
         ListTile(
-          title: const Text('Health Connect • steps today'),
+          title: Text(tr('Health Connect • steps today')),
           subtitle: Text('Android 14+ • ${steps ?? "Tap to read"}'),
           onTap: () => run(() async {
             if (await confirm(
@@ -645,7 +653,7 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
           }),
         ),
         if (error.isNotEmpty) Text(error),
-        const Text(notice),
+        Text(notice),
       ],
     );
   }
@@ -674,25 +682,14 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
     ),
   );
   void sharePeriod(List<Json> values) => run(() async {
-    final doc = pw.Document();
-    doc.addPage(
-      pw.MultiPage(
-        build: (_) => [
-          pw.Header(text: 'FoodLens | $span day summary through $today'),
-          pw.Text(summary(values)),
-          for (final h in history)
-            if (periodItems([h], span).isNotEmpty)
-              pw.Paragraph(
-                text: '${h["date"]}  ${summary(List<Json>.from(h["items"]))}',
-              ),
-          pw.Text(notice),
-        ],
-      ),
-    );
-    await Printing.sharePdf(
-      bytes: await doc.save(),
-      filename: 'FoodLens-$today.pdf',
-    );
+    await exportPdf([
+      'FoodLens | $span ${t("days","दिन","din","দিন")} · $today',
+      summary(values),
+      for(final h in history)
+        if(periodItems([h],span).isNotEmpty)
+          '${h["date"]}  ${summary(List<Json>.from(h["items"]))}',
+      notice,
+    ],'FoodLens-$today.pdf');
   });
   Widget choices(String label, String field, List<String> options) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -721,20 +718,20 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
       children: [
         heading(t('Preferences', 'सेटिंग्स', 'Settings', 'সেটিংস')),
         if (error.isNotEmpty) Text(error),
-        choices('Language • main controls', 'language', [
+        choices(tr('Language • main controls'), 'language', [
           'English',
           'हिन्दी',
           'Hinglish',
           'বাংলা',
         ]),
-        choices('Appearance', 'theme', ['Light', 'Dark', 'AMOLED']),
-        choices('Goal', 'goal', ['Maintain', 'Gain', 'Lose']),
+        choices(tr('Appearance'), 'theme', [tr('Light'), tr('Dark'), 'AMOLED']),
+        choices(tr('Goal'), 'goal', [tr('Maintain'), tr('Gain'), tr('Lose')]),
         ListTile(
           title: Text(t('Diet preferences','खानपान की पसंद','Diet preference','খাবারের পছন্দ')),
-          subtitle: Text(profile['diet'] ?? 'Add personal notes'),
+          subtitle: Text(profile['diet'] ?? tr('Add personal notes')),
           onTap: () => run(() async {
             final value = await ask(
-              'Diet notes • kept on device',
+              tr('Diet notes • kept on device'),
               initial: profile['diet'] ?? '',
             );
             if (value != null) {
@@ -745,7 +742,7 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
         ),
         ListTile(
           title: Text(t('Daily meal reminder','भोजन का रिमाइंडर','Meal reminder','খাবারের রিমাইন্ডার')),
-          subtitle: Text(profile['reminder'] ?? 'Off • set again after reboot'),
+          subtitle: Text(profile['reminder'] ?? tr('Off • set again after reboot')),
           onTap: () => run(() async {
             final time = await showTimePicker(
               context: context,
@@ -777,9 +774,9 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
         ),
         heading(t('Privacy & storage','गोपनीयता और स्टोरेज','Privacy aur storage','গোপনীয়তা ও স্টোরেজ')),
         for (final e in {
-          'photos': 'Save photo thumbnails with meals',
-          'widget': 'Show totals on home widget',
-          'lock': 'Require device unlock',
+          'photos': tr('Save photo thumbnails with meals'),
+          'widget': tr('Show totals on home widget'),
+          'lock': tr('Require device unlock'),
         }.entries)
           SwitchListTile(
             title: Text(e.value),
@@ -791,8 +788,8 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
               await saveProfile();
             }),
           ),
-        const Text(
-          'Widget totals are hidden when lock is on. Turning photos off affects future meals only.',
+        Text(
+          tr('Widget totals are hidden when lock is on. Turning photos off affects future meals only.'),
         ),
         Wrap(
           spacing: 8,
@@ -800,7 +797,7 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
             for (final restore in [false, true])
               OutlinedButton(
                 onPressed: () => run(() => backup(restore)),
-                child: Text(restore ? 'Restore backup' : 'Encrypted backup'),
+                child: Text(restore ? tr('Restore backup') : tr('Encrypted backup')),
               ),
           ],
         ),
@@ -837,13 +834,13 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
               };
               await saveProfile();
             }),
-            child: const Text('Set current model rates'),
+            child: Text(tr('Set current model rates')),
           ),
         const Text(
           'Estimated cost uses your rates and reported token counts only. Check provider billing for actual charges.',
         ),
         ListTile(
-          title: const Text('Download offline classifier'),
+          title: Text(tr('Download offline classifier')),
           subtitle: const Text(
             'Trusted ML Kit compatible TFLite • embedded labels • up to 32 MB',
           ),
@@ -854,14 +851,14 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
             await device.invokeMethod('model', Uint8List(0));
             message('Using bundled image labels.');
           }),
-          child: const Text('Use bundled model'),
+          child: Text(tr('Use bundled model')),
         ),
         ListTile(
           title: Text(t('Privacy policy','गोपनीयता नीति','Privacy policy','গোপনীয়তা নীতি')),
           onTap: () => launchUrl(Uri.parse(policy)),
         ),
         ListTile(
-          title: const Text('Food sources & recipes'),
+          title: Text(tr('Food sources & recipes')),
           subtitle: const Text(
             'USDA SR Legacy and FoodLens estimates • packaged foods by Open Food Facts (ODbL)',
           ),
@@ -898,7 +895,7 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
           }),
           child: Text(t('Erase all FoodLens data','सारा डेटा मिटाएँ','Saara data hatayein','সব তথ্য মুছুন')),
         ),
-        const Text(notice),
+        Text(notice),
       ],
     );
   }
@@ -941,7 +938,8 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
       );
       history = List<Json>.from(jsonDecode(store.getString('meals') ?? '[]'));
       intro = !store.containsKey('welcomed') && history.isEmpty;
-      appearance.value = profile['theme'] ?? 0;
+      language.value = profile['language'] ?? 0;
+    appearance.value = profile['theme'] ?? 0;
       locked = profile['lock'] == true;
       if (!mounted) return;
       setState(() => starting = false);
@@ -987,7 +985,7 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
   }
 
   Future<Json> post(String path, Object data) async {
-    if (provider != null && path != 'feedback') {
+    if (provider != null) {
       final result = await provider!.request(data, onUsage: meter);
       await saveProfile();
       return result;
@@ -1077,7 +1075,7 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: Text(old == null ? 'Add food' : 'Edit food'),
+        title: Text(old == null ? tr('Add food') : tr('Edit food')),
         content: SingleChildScrollView(
           child: Form(
             key: form,
@@ -1091,9 +1089,9 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
                       initialValue: old?[k]?.toString(),
                       decoration: InputDecoration(
                         labelText: k == 'name'
-                            ? 'Food name'
+                            ? tr('Food name')
                             : k == 'grams'
-                            ? 'Portion (g)'
+                            ? tr('Portion (g)')
                             : '$k / 100 g',
                       ),
                       keyboardType: k == 'name'
@@ -1105,7 +1103,7 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
                         final v = s?.trim() ?? '';
                         if (k == 'name')
                           return v.isEmpty || v.length > 70
-                              ? 'Use 1–70 characters'
+                              ? tr('Use 1–70 characters')
                               : null;
                         final n = double.tryParse(v);
                         final max = k == 'grams'
@@ -1198,19 +1196,20 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
   }
 
   void feedback() => run(() async {
-    final reason = await showDialog<String>(
+    final reason = await showDialog<FeedbackReason>(
       context: context,
       builder: (c) => SimpleDialog(
-        title: Text(
-          base.isEmpty
-              ? 'Open a public GitHub report with only the category? Review and submit on GitHub. Never include private data.'
-              : 'Send current items and report for review? No photo. Kept for up to 30 days.',
-        ),
+        title: Text(t('Report this AI result?', 'AI के जवाब की शिकायत करें?', 'AI result report karein?', 'AI ফলাফল রিপোর্ট করবেন?')),
         children: [
-          for (final r in ['Wrong', 'Offensive'])
+          Padding(padding:const EdgeInsets.symmetric(horizontal:24),child:Text(t(
+            'Only the category is sent. We count reports without your name, photo, meal or API key.',
+            'सिर्फ़ श्रेणी भेजी जाएगी। गिनती में नाम, फ़ोटो, भोजन या API कुंजी शामिल नहीं हैं।',
+            'Sirf category bhejenge. Naam, photo, meal aur API key nahi.',
+            'শুধু বিভাগ পাঠানো হবে। নাম, ছবি, খাবার বা API কী পাঠানো হবে না।'))),
+          for (final r in FeedbackReason.values)
             SimpleDialogOption(
               onPressed: () => Navigator.pop(c, r),
-              child: Text('Report as ${r.toLowerCase()}'),
+              child: Text(r==FeedbackReason.wrong ? t('Wrong','गलत','Galat','ভুল') : t('Offensive','आपत्तिजनक','Offensive','আপত্তিকর')),
             ),
           SimpleDialogOption(
             onPressed: () => Navigator.pop(c),
@@ -1220,42 +1219,21 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
       ),
     );
     if (reason == null) return;
-    if (base.isEmpty) {
-      final link = Uri.https('github.com', '/itspsr/foodlens/issues/new', {
-        'title': 'FoodLens AI feedback – $reason',
-        'body':
-            'I encountered a ${reason.toLowerCase()} AI result. Please review this category. No private meal details attached.',
-      });
-      if (!await launchUrl(link, mode: LaunchMode.inAppBrowserView))
-        throw 'Unable to open GitHub.';
-      return;
+    if (!await sendFeedback(reason)) {
+      throw t('Could not confirm delivery. Try again later.', 'पुष्टि नहीं हो सकी। बाद में कोशिश करें।','Confirmation nahi mila. Baad mein try karein.','নিশ্চিত করা যায়নি। পরে চেষ্টা করুন।');
     }
-    final result = await post('feedback', {
-      'items': items,
-      'report': report,
-      'reason': reason,
-    });
-    message('Report received. Reference ${result["id"]}');
+    message(t('Report received.','शिकायत मिली।','Report mil gayi.','রিপোর্ট পাওয়া গেছে।'));
   });
-  void share() => run(() async {
-    final doc = pw.Document();
-    doc.addPage(
-      pw.MultiPage(
-        build: (c) => [
-          pw.Header(text: 'FoodLens'),
-          pw.Text(summary(items)),
-          pw.SizedBox(height: 16),
-          for (final i in items)
-            pw.Paragraph(
-              text: '${i["name"]}  ${i["grams"]} g  |  ${summary([i])}',
-            ),
-          pw.Paragraph(text: report),
-          pw.Text(notice),
-        ],
-      ),
-    );
-    await Printing.sharePdf(bytes: await doc.save(), filename: 'FoodLens.pdf');
-  });
+  Future<void> exportPdf(List<String> lines,String filename) async {
+    final bytes = await device.invokeMethod<Uint8List>('pdf',lines);
+    if(bytes==null || bytes.isEmpty) throw StateError('PDF');
+    await Printing.sharePdf(bytes:bytes,filename:filename);
+  }
+  void share() => run(() => exportPdf([
+      'FoodLens', summary(items),
+      for(final i in items) '${i["name"]}  ${i["grams"]} g  |  ${summary([i])}',
+      if(report.isNotEmpty) report, notice,
+    ],'FoodLens.pdf'));
   @override
   Widget build(BuildContext context) {
     if (starting)
@@ -1269,7 +1247,7 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
               if (await authenticate() && mounted)
                 setState(() => locked = false);
             },
-            label: const Text('Unlock FoodLens'),
+            label: Text(tr('Unlock FoodLens')),
           ),
         ),
       );
@@ -1308,7 +1286,7 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
                 style: TextStyle(fontSize: 18),
               ),
               const SizedBox(height: 24),
-              const Text(notice),
+              Text(notice),
               const SizedBox(height: 24),
               FilledButton(
                 onPressed: () async {
@@ -1412,7 +1390,7 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
                             letterSpacing: -1,
                           ),
                         ),
-                        const Text(notice),
+                        Text(notice),
                         const SizedBox(height: 14),
                         Container(
                           padding: const EdgeInsets.all(18),
@@ -1612,11 +1590,12 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
                                     if (!mounted || provider == null) return;
                                   }
                                   if (await confirm(
-                                    'Generate report?',
+                                    tr('Generate report?'),
                                     'Send the listed foods and nutrients to ${provider == null ? 'FoodLens and Meta' : destination} for a written summary. Provider charges may apply.',
-                                    'Send',
+                                    tr('Send'),
                                   ))
                                     report = (await post('report', {
+                                      'language': reportLanguage,
                                       'items': items,
                                     }))['report'];
                                 }),
@@ -1641,14 +1620,14 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
                                     },
                                     ...history,
                                   ]);
-                                  message('Saved on this device.');
+                                  message(tr('Saved on this device.'));
                                 }),
                                 child: Text(t('Save meal','भोजन सहेजें','Meal save karein','খাবার সংরক্ষণ করুন')),
                               ),
                               TextButton(
                                 onPressed: feedback,
-                                child: const Text(
-                                  'Report wrong or offensive AI result',
+                                child: Text(
+                                  tr('Report wrong or offensive AI result'),
                                 ),
                               ),
                               TextButton(
@@ -1733,7 +1712,7 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
                               revision++;
                             }),
                             trailing: IconButton(
-                              tooltip: 'Delete meal',
+                              tooltip: tr('Delete meal'),
                               onPressed: () => run(() async {
                                 if (await confirm(
                                   'Delete meal?',
@@ -1791,17 +1770,17 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Replace food',
+                  tooltip: tr('Replace food'),
                   onPressed: () => run(() => foods('', j)),
                   icon: const Icon(Icons.swap_horiz),
                 ),
                 IconButton(
-                  tooltip: 'Edit food',
+                  tooltip: tr('Edit food'),
                   onPressed: () => edit(j),
                   icon: const Icon(Icons.edit_outlined),
                 ),
                 IconButton(
-                  tooltip: 'Remove',
+                  tooltip: tr('Remove'),
                   onPressed: () => setState(() {
                     items.removeAt(j);
                     report = '';
@@ -1823,7 +1802,7 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              decoration: const InputDecoration(labelText: 'Grams'),
+              decoration: InputDecoration(labelText: tr('Grams')),
               autovalidateMode: AutovalidateMode.onUserInteraction,
               validator: (s) => valid(s) == null
                   ? 'Use 0–5000 g, above zero. Last valid portion retained.'

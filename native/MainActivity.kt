@@ -116,6 +116,15 @@ class MainActivity:FlutterFragmentActivity(){
    try{
     val model=File(filesDir,"food.tflite")
     when(call.method){
+     "pdf"->{
+      val lines=(call.arguments as List<*>).map{it as String}
+      Thread {
+       try {
+        val bytes=renderPdf(lines)
+        runOnUiThread { r.success(bytes) }
+       }catch(e:Exception){runOnUiThread{r.error("pdf","Could not create document",null)}}
+      }.start()
+     }
      "privacy"->r.success(intent.action=="android.intent.action.VIEW_PERMISSION_USAGE")
      "protect"->{if(call.arguments==true)window.addFlags(WindowManager.LayoutParams.FLAG_SECURE) else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE);r.success(true)}
      "widget"->{
@@ -164,4 +173,39 @@ class MainActivity:FlutterFragmentActivity(){
    }catch(e:Exception){reply=null;bytes=null;r.error("unavailable","Device action unavailable",null)}
   }
  }
+}
+
+private fun renderPdf(lines:List<String>):ByteArray {
+ val doc=android.graphics.pdf.PdfDocument()
+ var count=0
+ fun page()=doc.startPage(android.graphics.pdf.PdfDocument.PageInfo.Builder(595,842,++count).create())
+ var current=page()
+ var y=42
+ try {
+  for((index,text) in lines.withIndex()){
+   val paint=android.text.TextPaint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+    textSize=if(index==0) 21f else 12f
+    color=if(index==0) 0xff155542.toInt() else 0xff192e27.toInt()
+    isFakeBoldText=index<2
+   }
+   val layout=android.text.StaticLayout.Builder.obtain(text,0,text.length,paint,511).build()
+   for(i in 0 until layout.lineCount){
+    val top=layout.getLineTop(i)
+    val height=layout.getLineBottom(i)-top
+    if(y+height>800){doc.finishPage(current);current=page();y=42}
+    current.canvas.apply {
+     save()
+     translate(42f,y.toFloat())
+     clipRect(0,0,511,height)
+     translate(0f,-top.toFloat())
+     layout.draw(this)
+     restore()
+    }
+    y+=height
+   }
+   y+=12
+  }
+  doc.finishPage(current)
+  return java.io.ByteArrayOutputStream().use { doc.writeTo(it);it.toByteArray() }
+ }finally{doc.close()}
 }

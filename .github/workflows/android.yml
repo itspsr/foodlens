@@ -84,7 +84,7 @@ jobs:
         with:
           channel: stable
           cache: true
-      - run: bash prepare.sh && flutter build apk --debug
+      - run: bash prepare.sh && flutter build apk --release
       - run: sudo chmod 666 /dev/kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:

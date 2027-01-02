@@ -102,6 +102,11 @@ Future<Uint8List> backupBytes(
 
 Map<String, dynamic> parseBackup(String raw) {
   final d = jsonDecode(raw) as Json;
+  if (d['profile'] is Json) {
+    final l=d['profile']['language'] ?? 0;
+    final theme=d['profile']['theme'] ?? 0;
+    if(l is! int || l<0 || l>3 || theme is! int || theme<0 || theme>2) throw const FormatException();
+  }
   if (d['version'] != 2 || d['profile'] is! Json || d['meals'] is! List)
     throw const FormatException();
   for (final m in d['meals']) {
