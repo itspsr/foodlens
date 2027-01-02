@@ -1,0 +1,35 @@
+name: Offline release journey
+on:
+  workflow_run:
+    workflows: [Android]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      build:
+        description: Successful Android workflow run ID
+        required: true
+permissions:
+  actions: read
+  contents: read
+jobs:
+  journal:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v6
+        with:
+          name: apk-verification-only
+          run-id: ${{ inputs.build || github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - run: sudo chmod 666 /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_6
+          script: python3 play/offline.py
