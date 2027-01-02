@@ -4,6 +4,7 @@
   <p>Track a thali, a snack or a full day of meals. Start offline and choose your own AI.</p>
 
 [![Android build](https://github.com/itspsr/foodlens/actions/workflows/android.yml/badge.svg?branch=main)](https://github.com/itspsr/foodlens/actions/workflows/android.yml)
+[![Feedback checks](https://github.com/itspsr/foodlens/actions/workflows/feedback-check.yml/badge.svg)](https://github.com/itspsr/foodlens/actions/workflows/feedback-check.yml)
 [![Site checks](https://github.com/itspsr/foodlens/actions/workflows/pages-check.yml/badge.svg)](https://github.com/itspsr/foodlens/actions/workflows/pages-check.yml)
 [![Android 8+](https://img.shields.io/badge/Android-8%2B-155542?logo=android)](https://itspsr.github.io/foodlens/)
 [![Flutter](https://img.shields.io/badge/Flutter-Dart-086CAD?logo=flutter)](https://flutter.dev/)
@@ -14,7 +15,7 @@
 [Website](https://itspsr.github.io/foodlens/) · [Privacy](https://itspsr.github.io/foodlens/privacy.html) · [Support](https://itspsr.github.io/foodlens/contact.html) · [Play checklist](play/README.md)
 </div>
 
-## Android 2.0 preview
+## Android 2.1 preview
 
 <img src="play/feature.jpg" alt="FoodLens with an Indian thali" width="100%">
 
@@ -27,7 +28,8 @@
 | Offline journal | Search 7,813 entries, enter grams, edit nutrients, save meals and export PDFs | Android 8+ |
 | On-device tools | Image label suggestions, menu search, package text recognition and barcode scanning | Camera or selected photo. Product lookup needs internet |
 | Personal AI | Estimate items and portions from a photo, review results, request a report | Your compatible HTTPS endpoint, model and any required key |
-| Hosted AI | OpenAI photo analysis, Meta summaries and in-app feedback | A configured [FastAPI service](server/DEPLOY.md) |
+| Hosted AI | OpenAI photo analysis and Meta summaries | A configured [FastAPI service](server/DEPLOY.md) |
+| Report an AI result | Tap Wrong or Offensive to increment a private category counter | Internet access. No account or provider key needed to report |
 
 The 28 Indian entries include staple foods and estimated recipes. See [ingredient weights and USDA sources](assets/SOURCES.md). Review oil, sauces and grams manually. The bundled classifier provides possible labels, not automatic portion measurements. Product data is from [Open Food Facts](https://world.openfoodfacts.org/) under [ODbL](https://opendatacommons.org/licenses/odbl/1-0/).
 

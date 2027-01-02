@@ -18,5 +18,7 @@ jobs:
               except e.HTTPError as err: res=err
               print(status,res.status)
               assert res.status==status
-              if status==200: assert json.load(res)=={'validated':True}
+              if status==200:
+                  assert json.load(res)=={'validated':True}
+                  assert res.headers.get('Cache-Control','').lower().find('no-store')>=0
           PY
