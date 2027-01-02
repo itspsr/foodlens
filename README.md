@@ -37,7 +37,7 @@ The 28 Indian entries include staple foods and estimated recipes. See [ingredien
 
 <img src="play/screenshots/welcome.png" alt="Welcome" width="23%"> <img src="play/screenshots/home.png" alt="Android food journal" width="23%"> <img src="play/screenshots/editor.png" alt="Edit per-100 g values" width="23%"> <img src="play/screenshots/progress.png" alt="Progress and goal settings" width="23%">
 
-[Android 2.0 emulator captures and verification](https://github.com/itspsr/foodlens/actions/runs/53169852602). The connection screen is excluded to protect credentials.
+[Android 2.1 release emulator captures and verification](https://github.com/itspsr/foodlens/actions/runs/53267645621). The connection screen is excluded to protect credentials.
 
 ## First meal
 
@@ -75,7 +75,7 @@ Never pass server credentials as Dart defines. Run the backend tests with the [d
 
 ## Verification and roadmap
 
-[2.0 validation report](play/VERIFICATION.md) · [Signed APK and AAB checksums](play/SHA256SUMS)
+[2.1 validation report](play/VERIFICATION.md) · [Signed APK and AAB checksums](play/SHA256SUMS) · [Phone acceptance tests](play/DEVICE-TESTS.md)
 
 The CI workflow runs Dart analysis, Flutter tests, API tests, Android builds and emulator captures. Check the individual job results. The [release checklist](play/README.md) covers hardware, live model accuracy, feedback moderation, privacy and Play review. Upcoming work includes broader regional language coverage and measured portion accuracy on Indian dishes. Report issues without credentials, private photos or health information.
 

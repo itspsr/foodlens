@@ -1,22 +1,21 @@
-# FoodLens 2.0.0 • Android preview
+# FoodLens 2.1.0 • Android preview
 
-1 January 2027 · com.itspsr.foodlens · version code 2 · Android 8+ · target API 36
+2 January 2027 · com.itspsr.foodlens · version code 3 · Android 8+ · target API 36
 
-[Build and tests](https://github.com/itspsr/foodlens/actions/runs/53170437713) · [Website verification](https://github.com/itspsr/foodlens/actions/runs/53171074931) · [Signed file hashes](SHA256SUMS)
+[Build and tests](https://github.com/itspsr/foodlens/actions/runs/53267645621) · [Website verification](https://github.com/itspsr/foodlens/actions/runs/53267793726) · [Feedback validation](https://github.com/itspsr/foodlens/actions/runs/53267793787) · [Signed file hashes](SHA256SUMS)
 
 ## Verified
 
-- Flutter analysis completed with informational notices, including deprecation of the legacy Material import. Eleven Flutter tests cover onboarding, reading saved meals, manual entry UI, portion math, date boundaries, adult BMI math, the food catalog, provider request validation with simulated responses, discovery and backup authentication.
-- Nine FastAPI tests passed. Model calls used test fixtures. The actual service also rejected a scan when provider credentials were missing.
-- Android API 35 emulator opened the debug app and navigated onboarding, journal, manual entry, connection settings and progress. Android protected the credential screen from capture.
-- Release APK and bundle compiled. The separately delivered APK verified with APK signing schemes v2 and v3. The AAB signature and archive integrity passed. Both certificates matched the private FoodLens upload key. The APK’s 14 arm64 and x86_64 libraries passed 16 KB ELF segment and uncompressed ZIP offset alignment checks.
-- The three website pages passed layout checks at 320, 390, 768, 880, 1280 and 1600 CSS pixels. Deployed pages, images and stylesheet matched source bytes.
+- Flutter analysis finished with four informational Material deprecation notices. All 15 Flutter tests passed. Coverage includes meal calculations, backup authentication, provider validation with simulated responses, feedback payloads and language table completeness.
+- Nine FastAPI tests passed with one warning. Live model responses were not tested.
+- Android API 35 release emulator opened onboarding, journal, manual entry, provider settings and progress. Four real captures are in screenshots/.
+- The APK verified with signing schemes v2 and v3. The AAB passed JAR signature and ZIP integrity checks. Both signing certificates matched the existing private upload key. The APK manifest confirmed package, version and SDK levels. All 14 arm64 and x86_64 libraries passed 16 KB ELF segment and uncompressed ZIP offset alignment checks.
+- Website checks validated local links and deployed files. Feedback validation reached the live database with zero increments for both categories. The public endpoint rejected reads, extra fields and unknown reasons. Local worker tests exercised increments with a simulated database. No artificial complaints were recorded.
 
 ## Before production
 
-- Install the signed APK and Play-delivered split APKs on physical devices. Check lock transitions, hardware cameras, permission denial, gallery cancellation, barcode lookup, speech, OCR and classifier quality. Check Health Connect and alarms on real devices.
-- Test provider billing and output on a consented Indian meal set. Test unclear images, non-food, adversarial text, hidden ingredients and network interruptions. No calorie-accuracy benchmark is claimed.
-- Test exported PDFs, cross-device backup restore and deletion after restart. Main controls have four language options. Secondary dialogs and reports still include English.
-- Provision a private feedback service and verify in-app moderation before public release. The standalone preview opens a GitHub draft. Complete developer contact details, Health Connect declarations, SDK privacy review and Play internal testing. No Play submission has been made.
+Use the [device checklist](DEVICE-TESTS.md). The emulator used a CI test certificate. Test the independently signed APK and Play-delivered builds on hardware. Verify the camera, lock, Health Connect, OCR, alarms, exported Indic PDFs and backup restore. Test a trusted live vision provider on consented, weighed meals and assess non-food rejection. Offline suggestions cannot weigh a plate. Secondary prompts still contain English.
 
-The files in CI use a test signature. Use the separately signed distribution files matching SHA256SUMS. Do not distribute temporary CI artifacts as updates.
+Verify genuine complaint delivery and monitor private counts. Finalize developer contact information, Health Connect and Data safety disclosures, SDK review and internal testing in Play Console. No Google Play submission or approval is claimed.
+
+Use only the privately delivered files matching SHA256SUMS. Do not distribute the temporary CI artifacts.

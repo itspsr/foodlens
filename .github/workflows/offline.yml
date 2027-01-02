@@ -1,5 +1,8 @@
 name: Offline release journey
 on:
+  push:
+    branches: [main]
+    paths: ['play/offline.py', '.github/workflows/offline.yml']
   workflow_run:
     workflows: [Android]
     types: [completed]
@@ -14,17 +17,25 @@ permissions:
   contents: read
 jobs:
   journal:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+      - id: latest
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh run list --workflow android.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          test -n "$id"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v6
         with:
           name: apk-verification-only
-          run-id: ${{ inputs.build || github.event.workflow_run.id }}
+          run-id: ${{ inputs.build || github.event.workflow_run.id || steps.latest.outputs.id }}
           github-token: ${{ github.token }}
       - run: sudo chmod 666 /dev/kvm
       - uses: reactivecircus/android-emulator-runner@v2

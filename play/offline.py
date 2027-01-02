@@ -12,7 +12,7 @@ if os.getenv('GITHUB_ACTIONS')!='true' or shell('getprop','ro.kernel.qemu').stri
 def start():
     shell('am','force-stop',app)
     shell('am','start','-W','-n',app+'/.MainActivity')
-    time.sleep(4)
+    time.sleep(8)
 def find(label,scroll=False,tap=False,exact=False):
     for n in range(9):
         time.sleep(1.8)
@@ -22,6 +22,13 @@ def find(label,scroll=False,tap=False,exact=False):
         except (ET.ParseError,subprocess.CalledProcessError):
             continue
         labels=[]
+        if any('Quickstep' in node.get('text','') for node in tree.iter()):
+            for node in tree.iter():
+                if 'Close app' in node.get('text',''):
+                    x,y,r,b=map(int,re.findall(r'\d+',node.get('bounds')))
+                    shell('input','tap',str((x+r)//2),str((y+b)//2))
+                    break
+            continue
         for node in tree.iter():
             if node.get('package')!=app: continue
             values=[node.get(k,'').strip() for k in ('content-desc','text')]
@@ -33,13 +40,17 @@ def find(label,scroll=False,tap=False,exact=False):
             print('Found',label,flush=True)
             return
         if scroll and n>0: shell('input','swipe','500','1410','500','780','420')
+    print(shell('dumpsys','window','windows').decode().split('mCurrentFocus=')[-1][:120])
+    print(shell('logcat','-d','-s','AndroidRuntime:E','flutter:E').decode()[-1500:])
     raise AssertionError((label,locals().get('labels')))
 adb('install','-r','app-release.apk')
 shell('wm','size','1080x1920')
-shell('wm','density','400')
+shell('wm','density','440')
+shell('input','keyevent','KEYCODE_WAKEUP')
 shell('wm','dismiss-keyguard')
 shell('svc','wifi','disable')
 shell('svc','data','disable')
+time.sleep(15)
 start()
 find('Get started',tap=True)
 find('Search offline foods',True,True)
