@@ -1,0 +1,22 @@
+name: Anonymous feedback contract
+on:
+  push:
+    paths: ['.github/workflows/feedback-check.yml', 'lib/feedback.dart']
+  workflow_dispatch:
+permissions: {}
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          python3 - <<'PY'
+          import json, urllib.request as u, urllib.error as e
+          url='https://foodlens-feedback-itspsr.resilientseed16.chatgpt.site/v1/flag'
+          for payload,status in [(None,405),({'reason':'wrong','items':[]},422),({'reason':'other'},422),({'reason':'wrong'},200),({'reason':'offensive'},200)]:
+              req=u.Request(url,None if payload is None else json.dumps(payload,separators=(',',':')).encode(),{'Content-Type':'application/json','X-FoodLens-Validate':'1'})
+              try: res=u.urlopen(req,timeout=15)
+              except e.HTTPError as err: res=err
+              print(status,res.status)
+              assert res.status==status
+              if status==200: assert json.load(res)=={'validated':True}
+          PY
